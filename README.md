@@ -6,15 +6,15 @@
 **Institution:** University of New South Wales (UNSW)  
 
 > 🔒 **Academic Notice**  
-> The full implementation repository for this project is private in accordance with UNSW COMP9900 academic integrity and assessment policies.  
+> The full implementation repository is described by the project team as private. This page does not establish permission to redistribute assessment materials.
 > This public repository serves as a technical and architectural showcase.  
-> Source code access can be provided upon request where appropriate.
+> Any source-access request is subject to team approval and applicable university requirements.
 
 ---
 
 ## 📖 Project Overview
 
-This project introduces an **advanced multi-agent system for reliable code translation** between **Python and Java**, leveraging Large Language Models (LLMs).
+This public showcase documents a capstone team's multi-agent approach to translating code between **Python and Java** with Large Language Models (LLMs). The public checkout contains this README only; implementation details below describe the project rather than source that readers can run or independently inspect here.
 
 While modern LLMs are capable of generating syntactically valid translations, they frequently fail to preserve **semantic correctness**, producing code that compiles but behaves incorrectly at runtime. This limitation makes naive, single-pass LLM-based translation unsuitable for real-world software engineering tasks.
 
@@ -23,7 +23,7 @@ Our project addresses this reliability gap by moving beyond one-shot translation
 - Execution-based verification
 - Automated error-driven repair
 
-The result is a system that produces **executable, test-validated translations** rather than surface-level rewrites.
+The aim is to evaluate candidate translations through compilation and available tests rather than accept a plausible-looking rewrite. Passing a limited test suite does not establish semantic equivalence for every input.
 
 ---
 
@@ -49,35 +49,32 @@ Our goal is to design a system that:
 
 ## 🧠 System Architecture & Approach
 
-Our solution is implemented as a **Multi-Agent System**, where each agent is responsible for a specialised role in the translation pipeline.
+The documented design uses a **Multi-Agent System**, where each agent has a specialised role. This architecture is reproduced from the project's public description; the private implementation was not verified as part of this documentation update.
 
 ### High-Level Workflow
 
-```
-Source Code
-   │
-   ▼
-Planner Agent ──▶ Prompt Enrichment
-   │
-   ▼
-Translator Agent ──▶ Candidate Translation
-   │
-   ▼
-Reviewer Agent ──▶ Execution & Validation
-   │
-   ├── Pass ─────▶ Final Verified Translation
-   │
-   └── Fail ─────▶ Error Feedback ──▶ Translator Agent
+```mermaid
+flowchart TD
+    Source["Python or Java source"] --> Planner["Planner: structural analysis"]
+    Planner --> Prompt["Enriched translation prompt"]
+    Prompt --> Translator["Translator: LLM candidate generation"]
+    Translator --> Reviewer["Reviewer: compile / available tests"]
+    Reviewer --> Result{"Validation result"}
+    Result -->|Pass| Output["Candidate passing configured checks"]
+    Result -->|Fail| Budget{"Attempts remaining?"}
+    Budget -->|Yes| Feedback["Errors and repair context"]
+    Feedback --> Translator
+    Budget -->|No| Stop["Stop with unresolved failure"]
 ```
 
 
 ---
 
-## 🤖 Agent Responsibilities
+## 🤖 Documented Agent Responsibilities
 
 ### 1. Planner Agent (Static Analysis & Prompt Engineering)
 
-The Planner Agent performs deep structural analysis of the source code before translation.
+The Planner Agent is described as analysing the structure of source code before translation. The following responsibilities are reported in the project description, not verified against public source.
 
 Responsibilities:
 - Extracts program structure using **tree-sitter** (AST-level parsing)
@@ -94,10 +91,10 @@ The Planner constructs a **highly detailed, context-rich translation prompt**, e
 
 ### 2. Translator Agent (LLM-Driven Translation)
 
-The Translator Agent is responsible for generating the initial code translation.
+The Translator Agent is described as generating the initial code translation.
 
 Key characteristics:
-- Uses **OpenAI GPT-4o (gpt-4o-2024-08-06)** as the primary LLM
+- The project description identifies **OpenAI GPT-4o (gpt-4o-2024-08-06)** as the primary LLM
 - Consumes the enriched prompt produced by the Planner
 - Produces a first-pass translation targeting either Python or Java
 
@@ -107,7 +104,7 @@ This agent focuses purely on **generation**, deferring correctness validation to
 
 ### 3. Reviewer Agent (Execution & Validation)
 
-The Reviewer Agent verifies the translated code using **execution-based evaluation**.
+The Reviewer Agent is described as checking translated code using **execution-based evaluation**.
 
 Validation modes:
 - **Unit test execution** (when tests are available)
@@ -136,7 +133,7 @@ The defining feature of the system is its **iterative repair loop**.
   If validation fails, the error context is fed back to the Translator for another attempt.
 
 This loop continues until:
-- A correct translation is produced, or
+- A translation passes the configured validation, or
 - A predefined iteration limit is reached
 
 This approach mirrors **real software development workflows**, where code is written, tested, debugged, and refined.
@@ -145,7 +142,7 @@ This approach mirrors **real software development workflows**, where code is wri
 
 ## 🧪 Evaluation Methodology & Baselines
 
-To rigorously validate the effectiveness of our architecture, we evaluate against three increasingly sophisticated baselines.
+The project description identifies the following evaluation comparisons. This public repository does not include benchmark scripts, result tables, dataset splits, or run artifacts, so it does not establish comparative performance.
 
 ### Baseline 1 — Naive Single-Pass LLM Translation
 - Direct GPT-4o translation
@@ -157,7 +154,7 @@ To rigorously validate the effectiveness of our architecture, we evaluate agains
 - Measures the value of iterative correction without deep planning
 
 ### Baseline 3 — ExeCoder
-- State-of-the-art open-source model
+- Specialised code-translation baseline identified in the project description
 - Specifically trained for code translation
 - Represents a specialised, non-agentic approach
 
@@ -171,7 +168,9 @@ To rigorously validate the effectiveness of our architecture, we evaluate agains
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Documented Tech Stack
+
+These technologies are listed in the team's project description. No public dependency manifest or implementation is available here to verify the exact versions and integrations. The evaluation names above (UniTrans, ExeCoder, and xCodeEval) are likewise project-described references, not reproduced benchmark results.
 
 ### Core Technologies
 - **Language:** Python 3.11
@@ -206,12 +205,15 @@ To rigorously validate the effectiveness of our architecture, we evaluate agains
 
 ## 🚀 Development Environment
 
-The project is fully **containerised** to ensure:
+The documented private development workflow uses Docker with the goals of:
 - Reproducibility
 - Cross-platform consistency
 - Simple onboarding for collaborators
 
 ### Prerequisites
+
+These describe the private development environment, not a runnable setup for this public checkout. No Dockerfile, dependency manifest, or application entry point is included here.
+
 - Git
 - Docker Desktop
 - OpenAI API Key
@@ -229,7 +231,7 @@ The Docker image only needs to be rebuilt when:
 ## 👤 Individual Contributions
 
 This project was developed collaboratively as part of UNSW COMP9900.  
-Individual contributions include (but are not limited to):
+The existing project description lists the following contribution areas; it does not allocate each item to a named team member:
 
 - Multi-agent pipeline design
 - Planner Agent implementation
@@ -243,10 +245,24 @@ Individual contributions include (but are not limited to):
 
 ## 📌 Status
 
-- Active development during UNSW Term 3, 2025
-- Final evaluation and reporting ongoing
+- Academic project associated with UNSW Term 3, 2025
+- Current implementation and evaluation status is not independently verifiable from this public checkout
 - Public documentation maintained here
 - Core implementation repository private
+
+## Repository scope and limitations
+
+```text
+.
+└── README.md    # Public architectural showcase
+```
+
+- There is no public installation or execution workflow in this repository.
+- Compile-only checks do not verify runtime behaviour; tests cover only their supplied cases.
+- No measured accuracy, latency, cost, or comparison result is published here.
+- Screenshots are omitted because no verified public application captures are included.
+- Generated code should be treated as untrusted. Process execution alone is not evidence of a security sandbox; isolation must be checked in the private implementation before running unfamiliar code.
+- Private source, assessment material, credentials, and team-owned assets should not be published without appropriate permission.
 
 ---
 
